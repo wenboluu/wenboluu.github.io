@@ -1,0 +1,66 @@
+/* Optional blue-hour lighting study. Keep the photographic content in sRGB. */
+html[data-theme=dusk]{
+  color-scheme:dark;
+  --page:#1b2431;
+  --ink:#f2f3f4;
+  --body:#d4dee7;
+  --muted:#b4c4d2;
+  --accent:#a4dce0;
+  background:var(--page);
+}
+[data-theme=dusk] body,[data-theme=dusk] .skip{background:var(--page)}
+[data-theme=dusk] .hero{background:radial-gradient(ellipse at 13% 12%,#354353,var(--page) 80%)}
+[data-theme=dusk] .site-header nav,
+[data-theme=dusk] .gallery-nav button,
+[data-theme=dusk] .projection-controls button{color:var(--muted)}
+[data-theme=dusk] .nav-mark{background:var(--muted)}
+[data-theme=dusk] .gallery-nav button:is(:hover,:focus-visible) svg,
+[data-theme=dusk] .projection-controls button:is(:hover,:focus-visible){color:var(--ink)}
+[data-theme=dusk] .socials a{border-color:#b5cbea44}
+[data-theme=dusk] .socials a:hover{border-color:var(--ink)}
+[data-theme=dusk] .socials img{filter:brightness(0) invert(1)}
+[data-theme=dusk] .credits{color:#a7b5c4}
+[data-theme=dusk] .credits a{text-decoration-color:#a7b5c44a}
+
+[data-theme=dusk] .research-selection,
+[data-theme=dusk] .research-selection p strong,
+[data-theme=dusk] .projection-controls.wall-caption span{color:var(--ink)}
+[data-theme=dusk] .research-selection p,
+[data-theme=dusk] .wall-caption [data-side] b{color:var(--muted)}
+[data-theme=dusk] .research-selection .research-summary,
+[data-theme=dusk] .research-selection .publication-list-venue a,
+[data-theme=dusk] .projection-controls.wall-caption small{color:var(--body)}
+[data-theme=dusk] .research-selection .publication-list-venue{color:var(--accent)}
+[data-theme=dusk] .research-selection .publication-list-scroll{scrollbar-color:#b1c9da66 transparent}
+[data-theme=dusk] .research-selection .publication-list-figure{box-shadow:1px 8px 18px -6px #070d184a}
+[data-theme=dusk] .research-selection[data-native] .publication-list-figure::after{background:#11192426}
+
+/* The focus target is larger than the drawn glyph. Keep the station
+   underline aligned with the links while the glyph turns in place. */
+#theme-toggle {
+  display:grid;place-items:center;width:40px;height:40px;align-self:center;
+  margin:0 -10px 0 -10px;padding:0;cursor:pointer;
+  background:none;color:inherit;border:0;border-radius:50%;
+  touch-action:manipulation;
+}
+html:not([data-studio]) #theme-toggle {display:none}
+#theme-toggle:disabled {visibility:hidden}
+#theme-toggle:is(:hover,:focus-visible) {color:var(--ink);background:#8592a01a}
+#theme-toggle svg {width:20px;height:20px}
+#theme-toggle :is(.sun,.moon) {transform-origin:center;transition:transform .65s cubic-bezier(.22,.7,.18,1),opacity .32s}
+#theme-toggle[aria-pressed="false"] .sun,
+#theme-toggle[aria-pressed="true"] .moon {transform:rotate(-65deg) scale(.3);opacity:0}
+#theme-toggle[aria-pressed="true"] .sun {color:#ffdb9e}
+@media(max-width:365px) {
+  .site-header .wordmark {font-size:14px}
+  .site-header nav[aria-label] {font-size:12px;gap:10px}
+  #theme-toggle svg {width:17px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #theme-toggle :is(.sun,.moon) {transition:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+  html[data-relighting] :is(body,.site-header nav,.intro p,.text-link,.research-selection,.research-selection p,.wall-caption span,.wall-caption small,.gallery-nav button,.projection-controls button) {
+    transition:color .18s ease;
+  }
+}

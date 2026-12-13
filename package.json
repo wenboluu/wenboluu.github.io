@@ -1,0 +1,11 @@
+{
+  "name": "wenbo-interactive-homepage",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs && node check-exhibition.mjs",
+    "start": "python3 -m http.server 4173 --bind 127.0.0.1",
+    "preview": "python3 -m http.server 4183 --bind 127.0.0.1",
+    "content": "node static-content.mjs"
+  }
+}

@@ -1,141 +1,183 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Loading...</title>
-    <link rel="icon" type="image/svg+xml" href="data/icons/robot.svg">
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f3f2ef">
+  <script>
+    let initialLight = new URLSearchParams(location.search).get('theme');
+    if (!initialLight) {
+      try { initialLight = localStorage.getItem('gallery-light'); } catch {}
+    }
+    if (initialLight === 'dusk') {
+      document.documentElement.dataset.theme = 'dusk';
+      document.querySelector('meta[name="theme-color"]').content = '#1b2431';
+    }
+  </script>
+  <meta name="description" content="Wenbo Lu is a PhD student in Computer Science at NYU Courant working on robot learning, world models and generative models for perception and action.">
+  <title>Wenbo Lu</title>
+  <link rel="canonical" href="https://wenboluu.github.io/">
+  <link rel="icon" href="./assets/icons/mark-wl-beam.svg" type="image/svg+xml" sizes="any">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Wenbo Lu · Robot Learning at NYU Courant">
+  <meta property="og:description" content="Research in robot learning, world models and generative models, and photographs from my travels.">
+  <meta property="og:url" content="https://wenboluu.github.io/">
+  <meta property="og:image" content="https://wenboluu.github.io/assets/portrait-full.webp">
+  <meta property="og:image:alt" content="Wenbo Lu in a purple graduation gown surrounded by blue toy sharks">
+  <!-- metadata start -->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"https://wenboluu.github.io/#wenbo-lu","name":"Wenbo Lu","url":"https://wenboluu.github.io/","jobTitle":"PhD student in Computer Science","affiliation":{"@type":"CollegeOrUniversity","name":"New York University"},"sameAs":["https://scholar.google.com/citations?user=upqvnNYAAAAJ","https://github.com/wenboluu","https://www.linkedin.com/in/wenbo-lu/"]},{"@type":"ScholarlyArticle","headline":"Do You Need Proprioceptive States in Visuomotor Policies?","url":"https://arxiv.org/abs/2509.18644","datePublished":"2025","isPartOf":{"@type":"CreativeWorkSeries","name":"arXiv"},"author":[{"@type":"Person","name":"Juntu Zhao"},{"@id":"https://wenboluu.github.io/#wenbo-lu"},{"@type":"Person","name":"Di Zhang"},{"@type":"Person","name":"Yufeng Liu"},{"@type":"Person","name":"Yushen Liang"},{"@type":"Person","name":"Tianluo Zhang"},{"@type":"Person","name":"Yifeng Cao"},{"@type":"Person","name":"Junyuan Xie"},{"@type":"Person","name":"Yingdong Hu"},{"@type":"Person","name":"Shengjie Wang"},{"@type":"Person","name":"Junliang Guo"},{"@type":"Person","name":"Dequan Wang"},{"@type":"Person","name":"Yang Gao"}]},{"@type":"ScholarlyArticle","headline":"ToMA: Token Merge with Attention for Diffusion Models","url":"https://proceedings.mlr.press/v267/lu25v.html","datePublished":"2025","isPartOf":{"@type":"CreativeWorkSeries","name":"ICML"},"author":[{"@id":"https://wenboluu.github.io/#wenbo-lu"},{"@type":"Person","name":"Shaoyi Zheng"},{"@type":"Person","name":"Yuxuan Xia"},{"@type":"Person","name":"Shengjie Wang"}]},{"@type":"ScholarlyArticle","headline":"HilbertA: Hilbert-Curve–Aligned Sparse Attention for 2D Structured Data","url":"https://proceedings.mlr.press/v306/zheng26m.html","datePublished":"2026","isPartOf":{"@type":"CreativeWorkSeries","name":"ICML"},"author":[{"@type":"Person","name":"Shaoyi Zheng"},{"@id":"https://wenboluu.github.io/#wenbo-lu"},{"@type":"Person","name":"Yuxuan Xia"},{"@type":"Person","name":"Shenji Wan"}]},{"@type":"ScholarlyArticle","headline":"De-Diffusing WAMs: Action-Sufficient Direct Prediction for Robot Control","url":"https://arxiv.org/abs/2610.28122","datePublished":"2026","isPartOf":{"@type":"CreativeWorkSeries","name":"arXiv"},"author":[{"@type":"Person","name":"Shaoyi Zheng"},{"@type":"Person","name":"Zhongtao Jiang"},{"@type":"Person","name":"Yue Peng"},{"@id":"https://wenboluu.github.io/#wenbo-lu"},{"@type":"Person","name":"Shunchi Zhang"},{"@type":"Person","name":"Xi Wang"},{"@type":"Person","name":"Shengji Wan"}]},{"@type":"ScholarlyArticle","headline":"INTRA: Interleaved Non-contiguous Token spaRse Attention","url":"https://arxiv.org/abs/2610.34056","datePublished":"2026","isPartOf":{"@type":"CreativeWorkSeries","name":"arXiv"},"author":[{"@type":"Person","name":"Yuxuan Xia"},{"@id":"https://wenboluu.github.io/#wenbo-lu"},{"@type":"Person","name":"Shaoyi Zheng"},{"@type":"Person","name":"Shengjie Wang"}]},{"@type":"ScholarlyArticle","headline":"Rooted Absorbed Prefix Trajectory Balance with Submodular Replay for GFlowNet Training","url":"https://proceedings.mlr.press/v306/wang26fi.html","datePublished":"2026","isPartOf":{"@type":"CreativeWorkSeries","name":"ICML"},"author":[{"@type":"Person","name":"Xi Wang"},{"@id":"https://wenboluu.github.io/#wenbo-lu"},{"@type":"Person","name":"Shenji Wan"}]},{"@type":"ScholarlyArticle","headline":"SLIP: Structural-aware Language-Image Pretraining for Vision-Language Alignment","url":"https://arxiv.org/abs/2511.03019","datePublished":"2025","isPartOf":{"@type":"CreativeWorkSeries","name":"arXiv"},"author":[{"@id":"https://wenboluu.github.io/#wenbo-lu"}]}]}</script>
+  <!-- metadata end -->
+  <link rel="preload" href="./assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/portrait-full.webp" as="image">
+  <link rel="stylesheet" href="./style.css?v=5">
+  <link rel="stylesheet" href="./physical.css?v=86">
+  <link rel="stylesheet" href="./research.css?v=6">
+  <link rel="stylesheet" href="./dusk.css?v=2">
+  <link rel="stylesheet" href="./mobile.css?v=2">
+  <link rel="stylesheet" href="./reading.css?v=1">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body>
-    <!-- Progress Bar (Left Side) -->
-    <div class="progress-bar-container">
-        <div class="progress-bar-track">
-            <div class="progress-bar" id="progressBar"></div>
+  <script>
+    if (HTMLScriptElement.supports?.('importmap') && !new URLSearchParams(location.search).has('static')) {
+      document.documentElement.dataset.studio = 'loading';
+      if (['#research','#publications','#life'].includes(location.hash)) document.body.classList.add('deep-link');
+    }
+  </script>
+  <a class="skip" href="#about">Skip to introduction</a>
+
+  <main id="about" class="hero">
+    <header class="site-header" id="home">
+      <a class="wordmark" href="#about" aria-label="Wenbo Lu, home">Wenbo Lu</a>
+      <nav aria-label="Main navigation">
+        <a href="#about" data-station="0">About</a>
+        <a href="#research" data-station="1">Research</a>
+        <a href="#life" data-station="2">Life</a>
+        <button id="theme-toggle" type="button" aria-label="Blue hour" aria-pressed="false" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <path class="moon" d="M20.6 14.4A9 9 0 0 1 9.6 3.4a8.9 8.9 0 1 0 11 11Z"/>
+            <g class="sun"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.6v2.2M12 20.2v2.2M1.6 12h2.2M20.2 12h2.2M4.65 4.65l1.56 1.56M17.79 17.79l1.56 1.56M4.65 19.35l1.56-1.56M17.79 6.21l1.56-1.56"/></g>
+          </svg>
+        </button>
+        <span class="nav-mark" aria-hidden="true"></span>
+      </nav>
+    </header>
+    <div class="hero-inner">
+      <section class="intro" aria-labelledby="name">
+        <img class="reading-photo" src="./assets/portrait-full.webp" alt="Wenbo in his purple graduation gown">
+        <h1 id="name">Wenbo Lu</h1>
+        <p>I’m a PhD student in Computer Science at <a class="text-link" href="https://cims.nyu.edu/" target="_blank" rel="noopener">NYU Courant</a>, advised by <a class="text-link" href="https://sheng-jie-wang.github.io/" target="_blank" rel="noopener">Shengjie Wang</a>.</p>
+        <p>I work on robot learning, with a focus on world models and generative models for perception and action.</p>
+        <div class="socials" id="contact" aria-label="Find me online">
+          <a href="mailto:wenbo.lu@nyu.edu"><img src="./assets/icons/mail.svg" alt="">Email</a>
+          <a href="https://scholar.google.com/citations?user=upqvnNYAAAAJ&amp;hl=en" target="_blank" rel="noopener"><img src="./assets/icons/school.svg" alt="">Google Scholar</a>
+          <a href="https://github.com/wenboluu" target="_blank" rel="noopener"><img src="./assets/icons/github.svg" alt="">GitHub</a>
+          <a href="https://www.linkedin.com/in/wenbo-lu/" target="_blank" rel="noopener"><img src="./assets/icons/linkedin.svg" alt="">LinkedIn</a>
         </div>
-        <div class="progress-sections">
-            <div class="progress-section" data-section="home" title="Home">
-                <span class="progress-dot"></span>
-            </div>
-            <div class="progress-section" data-section="research" title="Research">
-                <span class="progress-dot"></span>
-            </div>
-            <div class="progress-section" data-section="publications" title="Publications">
-                <span class="progress-dot"></span>
-            </div>
-            <div class="progress-section" data-section="about" title="About">
-                <span class="progress-dot"></span>
-            </div>
-            <div class="progress-section" data-section="contact" title="Contact">
-                <span class="progress-dot"></span>
-            </div>
+        <p class="personal">Outside the lab, I enjoy photography, travel, and road cycling.</p>
+      </section>
+      <figure class="scene-wrap">
+        <div id="scene" aria-busy="true" role="img" tabindex="0" aria-label="A silver seven-joint robot arm holds up Wenbo's photo. An NYU badge and a blue IKEA shark hang from the clear photo panel. Hover over the photo and the arm turns it toward you; click the photo or arm, or press Enter, to cycle through three playful gestures. Hover over either charm to wind it once, then watch it unwind, gently rebound, and settle. Move away and hover again to repeat.">
+          <div id="fallback" class="fallback"><img src="./assets/portrait-full.webp" alt="Wenbo in a purple graduation gown, surrounded by blue toy sharks"><p id="load-message" role="status">Preparing the scene…</p></div>
         </div>
+      </figure>
     </div>
-
-    <!-- Navigation -->
-    <nav class="navbar">
-        <div class="nav-container">
-            <div class="nav-logo">
-                <span class="logo-text">Loading...</span>
-            </div>
-            <ul class="nav-menu">
-                <li><a href="#home" class="nav-link">Home</a></li>
-                <li><a href="#research" class="nav-link">Research</a></li>
-                <li><a href="#publications" class="nav-link">Publications</a></li>
-                <li><a href="#about" class="nav-link">About</a></li>
-                <li><a href="#contact" class="nav-link">Contact</a></li>
-            </ul>
-            <div class="hamburger">
-                <span></span>
-                <span></span>
-                <span></span>
-            </div>
-        </div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section id="home" class="hero">
-        <div class="particles-container" id="particles"></div>
-        <div class="hero-content">
-            <div class="hero-text">
-                <h1 class="hero-title">
-                    <span class="gradient-text">Loading...</span>
-                </h1>
-                <p class="hero-description">
-                    <!-- Content loaded from data/site-data.yaml -->
-                </p>
-                <div class="hero-info">
-                    <!-- Content loaded from data/site-data.yaml -->
-                </div>
-                <div class="hero-social">
-                    <!-- Social links loaded from data/site-data.yaml -->
-                </div>
-            </div>
-            <div class="hero-visual">
-                <div class="portrait-container" id="portrait">
-                    <img src="" alt="" class="portrait-image" id="portraitImage">
-                    <div class="portrait-glow"></div>
-                </div>
-            </div>
-        </div>
-        <div class="scroll-indicator">
-            <div class="scroll-arrow"></div>
-        </div>
-    </section>
-
-    <!-- Research Section -->
-    <section id="research" class="research">
-        <div class="container">
-            <h2 class="section-title">Research Interests</h2>
-            <div class="research-grid">
-                <!-- Research cards loaded from data/site-data.yaml -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Publications Section -->
-    <section id="publications" class="publications">
-        <div class="container">
-            <h2 class="section-title">Publications</h2>
-            <div class="publications-list" id="publicationsList">
-                <!-- Publications will be loaded dynamically from YAML -->
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="about">
-        <div class="container">
-            <h2 class="section-title">About Me</h2>
-            <div class="about-content">
-                <div class="about-text">
-                    <!-- Content loaded from data/site-data.yaml -->
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Contact Section -->
-    <section id="contact" class="contact">
-        <div class="container">
-            <h2 class="section-title">Get in Touch</h2>
-            <div class="contact-content">
-                <!-- Contact content loaded from data/site-data.yaml -->
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <p><!-- Footer text loaded from data/site-data.yaml --></p>
-        </div>
-    </footer>
-
-    <script src="script.js"></script>
+    <p class="credits">Shark model: <a href="https://sketchfab.com/3d-models/blahaj-ce981de49111488c81ea646067abe1ec" target="_blank" rel="noopener">“Blahaj” by Kaine_G</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> (recoloured).</p>
+  </main>
+  <nav class="gallery-nav" aria-label="Adjacent views">
+    <button type="button" data-step="-1" aria-label="Previous view" hidden>
+      <svg viewBox="0 0 36 26" aria-hidden="true"><path d="M32 13H4m10-10L4 13l10 10"/></svg>
+    </button>
+    <button type="button" data-step="1" aria-label="Next view" hidden>
+      <svg viewBox="0 0 36 26" aria-hidden="true"><path d="M4 13h28M22 3l10 10-10 10"/></svg>
+    </button>
+  </nav>
+  <nav class="mode-nav" aria-label="Exhibition layouts" hidden><a data-mode="corner" href="?mode=corner&amp;guide=off">相邻展墙</a><a data-mode="curve" href="?mode=curve&amp;guide=off">弧形展廊</a><a data-mode="partitions" href="?mode=partitions&amp;guide=off">错落隔墙</a></nav>
+  <nav class="motion-studies" aria-label="Lamp motion studies" hidden><button type="button" data-idle="curious" aria-pressed="true">Curious</button><button type="button" data-idle="quiet" aria-pressed="false">Quiet</button><button type="button" data-idle="companion" aria-pressed="false">Companion</button></nav>
+  <!-- reading start -->
+  <section class="reading" id="research" aria-labelledby="publications">
+    <h2 id="publications">Publications</h2>
+    <article>
+      <h3><a href="https://arxiv.org/abs/2509.18644">Do You Need Proprioceptive States in Visuomotor Policies?</a></h3>
+      <p>Omitting pose input helped in new layouts.</p>
+      <p class="authors">Juntu Zhao<sup title="Equal contribution" aria-label="Equal contribution">*</sup>, <strong>Wenbo Lu</strong><sup title="Equal contribution" aria-label="Equal contribution">*</sup>, Di Zhang, Yufeng Liu, et al. · arXiv 2025</p>
+    </article>
+    <article>
+      <h3><a href="https://proceedings.mlr.press/v267/lu25v.html">ToMA: Token Merge with Attention for Diffusion Models</a></h3>
+      <p>Merging tokens cut SDXL latency by up to 24%.</p>
+      <p class="authors"><strong>Wenbo Lu</strong><sup title="Equal contribution" aria-label="Equal contribution">*</sup>, Shaoyi Zheng<sup title="Equal contribution" aria-label="Equal contribution">*</sup>, Yuxuan Xia, Shengjie Wang · ICML 2025</p>
+    </article>
+    <article>
+      <h3><a href="https://proceedings.mlr.press/v306/zheng26m.html">HilbertA: Hilbert-Curve–Aligned Sparse Attention for 2D Structured Data</a></h3>
+      <p>Hilbert curves group nearby image tokens.</p>
+      <p class="authors">Shaoyi Zheng, <strong>Wenbo Lu</strong>, Yuxuan Xia, Shengjie Wang · ICML 2026</p>
+    </article>
+    <article>
+      <h3><a href="https://arxiv.org/abs/2610.28122">De-Diffusing WAMs: Action-Sufficient Direct Prediction for Robot Control</a></h3>
+      <p>Action errors train a one-step world model.</p>
+      <p class="authors">Shaoyi Zheng, Zhongtao Jiang, Yue Peng, <strong>Wenbo Lu</strong>, et al. · arXiv 2026</p>
+    </article>
+    <article>
+      <h3><a href="https://arxiv.org/abs/2610.34056">INTRA: Interleaved Non-contiguous Token spaRse Attention</a></h3>
+      <p>Alternating groups link distant tokens.</p>
+      <p class="authors">Yuxuan Xia, <strong>Wenbo Lu</strong>, Shaoyi Zheng, Shengjie Wang · arXiv 2026</p>
+    </article>
+    <article>
+      <h3><a href="https://proceedings.mlr.press/v306/wang26fi.html">Rooted Absorbed Prefix Trajectory Balance with Submodular Replay for GFlowNet Training</a></h3>
+      <p>RapTB with SubM increased molecular diversity.</p>
+      <p class="authors">Xi Wang, <strong>Wenbo Lu</strong>, Shengjie Wang · ICML 2026</p>
+    </article>
+    <article>
+      <h3><a href="https://arxiv.org/abs/2511.03019">SLIP: Structural-aware Language-Image Pretraining for Vision-Language Alignment</a></h3>
+      <p>Co-purchase links improved image retrieval.</p>
+      <p class="authors"><strong>Wenbo Lu</strong> · arXiv 2025</p>
+    </article>
+    <p class="authors">* Equal contribution</p>
+  </section>
+  <section class="reading" id="life" aria-labelledby="travel">
+    <h2 id="travel">Life</h2>
+    <figure>
+      <img src="./assets/life/canyonlands.jpg" alt="Canyonlands National Park, Utah" loading="lazy" decoding="async">
+      <figcaption><strong>Canyonlands National Park, Utah</strong> The most spectacular landscape I’ve ever seen.</figcaption>
+    </figure>
+    <figure>
+      <img src="./assets/life/seattle-rainier.jpg" alt="Mount Rainier from Seattle" loading="lazy" decoding="async">
+      <figcaption><strong>Mount Rainier from Seattle</strong> I love Seattle’s quiet beauty. Someday I hope to climb Rainier.</figcaption>
+    </figure>
+    <figure>
+      <img src="./assets/life/la-jolla.jpg" alt="La Jolla, San Diego" loading="lazy" decoding="async">
+      <figcaption><strong>La Jolla, San Diego</strong> Sunshine, sea lions, and the last stop on our road trip across America.</figcaption>
+    </figure>
+    <figure>
+      <img src="./assets/life/torres-del-paine.jpg" alt="Torres del Paine, Chile" loading="lazy" decoding="async">
+      <figcaption><strong>Torres del Paine, Chile</strong> The most beautiful blue I’ve ever seen. Someday I want to come back with the love of my life.</figcaption>
+    </figure>
+    <figure>
+      <img src="./assets/life/new-york-city.jpg" alt="New York City" loading="lazy" decoding="async">
+      <figcaption><strong>New York City</strong> My second home. Somehow the skyline at night still feels new to me.</figcaption>
+    </figure>
+  </section>
+  <!-- reading end -->
+  <script type="module">
+    if (document.documentElement.hasAttribute('data-studio')) {
+      // Restart in reading mode to discard any listeners left by a partial
+      // initialization. This path also covers unavailable module dependencies.
+      const reading = new URL(location.href);
+      reading.searchParams.set('static','1');
+      function useReadingMode() {
+        reading.hash = location.hash;
+        location.replace(reading.href);
+      }
+      document.addEventListener('webglcontextlost', useReadingMode, {capture:true, once:true});
+      try {
+        const {start} = await import('./scene.js?v=102');
+        await start();
+        document.documentElement.dataset.studio = 'ready';
+      } catch (error) {
+        console.warn('Opening the HTML edition', error);
+        useReadingMode();
+      }
+    }
+  </script>
 </body>
 </html>
