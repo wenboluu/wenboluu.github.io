@@ -299,10 +299,10 @@ export function createStudio(renderer, scene) {
       front.intensity = daylight.front * (1 - .12 * amount);
       roomMaterial.envMapIntensity = daylight.bounce * (1 - .16 * amount);
     },
-    updatePortraitShadows(dirty){
+    updatePortraitShadows(dirty,skyDirty=dirty){
       for(const key of [sun,sky]){
         key.shadow.autoUpdate=false;
-        key.shadow.needsUpdate=dirty;
+        key.shadow.needsUpdate=key===sky?skyDirty:dirty;
       }
     },
     setReflectionWeight(value){reflUniforms.uReflectionWeight.value=value;},

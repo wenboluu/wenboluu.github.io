@@ -75,7 +75,14 @@ async function armMeshes() {
       await new Promise(r => setTimeout(r, 0));
     }
   }
-  if (cache) try { await cache.put(CACHE_KEY, new Response(pack(out))); } catch (e) {}
+  // Persist only after the main thread has handed off the first scene.
+  if (cache) {
+    const save = async () => {
+      try { await cache.put(CACHE_KEY, new Response(pack(out))); } catch {}
+    };
+    if (window.requestIdleCallback) window.requestIdleCallback(save, {timeout:3000});
+    else setTimeout(save, 1000);
+  }
   return out;
 }
 

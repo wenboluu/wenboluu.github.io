@@ -157,7 +157,19 @@ export async function createTransition({scene,camera,robot,card,metal,sunlit,ren
    for(const i of [0,5,8,9]) projection.elements[i]+=(B.projection.elements[i]-projection.elements[i])*u;
    return {position,quaternion,projection};
  }
+ let lifeStarted=false;
+ function prepareLife(){
+   if(lifeStarted)return;
+   lifeStarted=true;
+   lifeMap.warmup?.();
+ }
+ function prepareWhenStill(){
+   if(lifeStarted)return;
+   if(playing||document.hidden){setTimeout(prepareWhenStill,350);return;}
+   prepareLife();
+ }
  function travel(target,via) {
+   if(target===2)prepareLife();
    lamp?.noticeLight(0,false);
    from=s;to=target;transit.start();
    const distance=Math.abs(to-from);
@@ -302,11 +314,11 @@ export async function createTransition({scene,camera,robot,card,metal,sunlit,ren
      // Serve a deep link immediately. Keep relief uploads off the initial
      // portrait and paper frames, even on a warm local cache.
      if (s===2) {
-       lifeMap.warmup?.();
+       prepareLife();
        requestAnimationFrame(()=>papers.warmup?.());
      } else {
        papers.warmup?.();
-       setTimeout(()=>lifeMap.warmup?.(),420);
+       setTimeout(prepareWhenStill,s===1?350:2600);
      }
    },
    update,joints(){return null;},afterPose(){},

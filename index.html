@@ -45,6 +45,15 @@
   <script>
     if (HTMLScriptElement.supports?.('importmap') && !new URLSearchParams(location.search).has('static')) {
       document.documentElement.dataset.studio = 'loading';
+      // Discover deep module dependencies before the entry module evaluates.
+      for (const path of ['vendor/three.core.min.js','vendor/three.module.min.js',
+          'scene.js?v=104','transition.js?v=104','exhibits.js?v=102','paper-list.js?v=100',
+          'life-projection.js?v=102','variants/curve.js?v=1','robot.js?v=104']) {
+        const link = document.createElement('link');
+        link.rel = 'modulepreload';
+        link.href = './' + path;
+        document.head.append(link);
+      }
       if (['#research','#publications','#life'].includes(location.hash)) document.body.classList.add('deep-link');
     }
   </script>
@@ -183,7 +192,7 @@
       }
       document.addEventListener('webglcontextlost', useReadingMode, {capture:true, once:true});
       try {
-        const {start} = await import('./scene.js?v=103');
+        const {start} = await import('./scene.js?v=104');
         await start();
         document.documentElement.dataset.studio = 'ready';
       } catch (error) {

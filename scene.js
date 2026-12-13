@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 import {idleClock,shadowDue} from './frame-pacing.js?v=2';
-import {createStudio} from './studio.js?v=102';
+import {createStudio} from './studio.js?v=104';
 import {galleryLight} from './gallery-light.js?v=2';
-import {buildRobot, prefetchArm} from './robot.js?v=3';
+import {buildRobot, prefetchArm} from './robot.js?v=104';
 import {buildCharms, buildChainLinks} from './charms.js?v=2';
 import {ChainPendant, HoverSpin, separate, springStep, clamp} from './physics.js?v=3';
 import {solveIK, stepNullSpace, forward, poseError, goalFrame, mul3, rotFromAxisAngle, REST_GUESS, CARD, GRASP, GRASP_A, HOME} from './kinematics.js?v=2';
-import {createTransition} from './transition.js?v=102';
+import {createTransition} from './transition.js?v=104';
 import {playAt,encounters,playDuration,createLipProbe} from './lamp-play.js?v=3';
 import {sampleHeroMotion, sampleHeroPosture, duet, HERO_GESTURES, HERO_REST_DZ as REST_DZ, GREETING_DURATION} from './hero-motion.js?v=84';
 
@@ -82,7 +82,9 @@ export async function start() {
   const led = new THREE.MeshStandardMaterial({color: 0x1aa9bf, emissive: 0x00b8d4, emissiveIntensity: .7, roughness: .35, metalness: 0});
   const pad = sunlit(new THREE.MeshStandardMaterial({color: 0x3a3f44, roughness: .85}));
 
-  const robot = await buildRobot({metal, seam, led, pad});
+  const [robot, charms] = await Promise.all([
+    buildRobot({metal, seam, led, pad}), buildCharms({metal, sunlit})
+  ]);
   scene.add(robot.root);
 
   // ---- the held photo card (rigidly pinched; see GRASP in kinematics.js) ----
@@ -135,7 +137,7 @@ export async function start() {
   }
 
   // ---- charms on chains ----
-  const pendants = (await buildCharms({metal, sunlit})).map((group, i) => {
+  const pendants = charms.map((group, i) => {
     // A rotation-invariant picking volume keeps a thin, turning badge hovered.
     const hitSphere = new THREE.Box3().setFromObject(group).getBoundingSphere(new THREE.Sphere());
     group.scale.setScalar(S);
@@ -411,7 +413,7 @@ export async function start() {
   let last=performance.now(),acc=0,lastLighting=-Infinity,onScreen=true;
   // The assembled frame already contains fresh shadows and reflections.
   // Avoid paying for both again while high-resolution prints are arriving.
-  let lastShadow=last,lastReflection=last;
+  let lastShadow=last,lastReflection=last,skyPending=false;
   let travelStart=0,travelFrames=0;
   let chainBusy=false,tracking=false,previousStation=transition.station;
   const frameDue=idleClock();
@@ -549,10 +551,15 @@ export async function start() {
       lastReflection=now;
     }
     const shadows=shadowDue(now-lastShadow,idle,travel,reflect,arriving);
-    studio.updatePortraitShadows(portrait&&shadows);
-    const shadowUpdate=shadows&&station<1.55;
+    // Split the two VSM passes over consecutive travel frames. Both maps
+    // are refreshed together at rest and on arrival.
+    const split=portrait&&travel&&!arriving;
+    const skyOnly=split&&skyPending&&!reflect&&!shadows;
+    studio.updatePortraitShadows(portrait&&shadows,skyOnly||(!split&&portrait&&shadows));
+    skyPending=split&&(shadows||(skyPending&&!skyOnly));
+    const shadowUpdate=(shadows||skyOnly)&&station<1.55;
     renderer.shadowMap.needsUpdate=shadowUpdate;
-    if(shadowUpdate)lastShadow=now;
+    if(shadowUpdate&&shadows)lastShadow=now;
     profile?.beforeDraw(transition,travel,shadowUpdate,transition.receivers);
     renderer.render(scene,camera);
     profile?.end();
