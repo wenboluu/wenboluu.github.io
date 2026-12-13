@@ -30,5 +30,6 @@ test('complete bylines survive compact rendering and equal credits stay visible'
   assert.equal(byId.get('directwam').authorNames.length, 7);
   assert.equal(byId.get('proprio').authorNames.length, 13);
   assert.deepEqual(byId.get('proprio').equalContributors, ['Juntu Zhao', 'Wenbo Lu']);
+  assert.deepEqual(byId.get('hilberta').equalContributors, ['Shaoyi Zheng', 'Wenbo Lu']);
   assert.deepEqual(byId.get('toma').equalContributors, ['Wenbo Lu', 'Shaoyi Zheng']);
 });

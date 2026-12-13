@@ -32,6 +32,7 @@ export const PUBLICATIONS = [
   {
     id: 'hilberta',
     short: 'HilbertA',
+    equalContributors: ['Shaoyi Zheng', 'Wenbo Lu'],
     title: 'HilbertA: Hilbert-Curve–Aligned Sparse Attention for 2D Structured Data',
     authorNames: ['Shaoyi Zheng', 'Wenbo Lu', 'Yuxuan Xia', 'Shenji Wan'],
     displayNames: icml2026DisplayNames,
