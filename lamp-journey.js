@@ -167,6 +167,18 @@ export function companionRoute({research,lifeMap,reduced,partners={},eye,wake=fa
           beam:1.33+.70*play.look,power:.055+.08*play.look,glance:play.look});
       }
       if(wake && partners.time<2.02)noticeDusk(rest,partners.time,local(new V(-.46,1.75,-.23)));
+      if(partners.opening&&!reduced.matches){
+        const entry=partners.opening, w=partners.weight;
+        const foot=local(new V(entry.x,0,entry.z));
+        rest.x+=(foot.x-rest.x)*w;
+        rest.z+=(foot.z-rest.z)*w;
+        const yaw=(entry.yaw??Math.PI)-research.rotation.y-rest.yaw;
+        rest.yaw+=Math.atan2(Math.sin(yaw),Math.cos(yaw))*w;
+        if(entry.aim)rest.aim.lerp(local(new V(...entry.aim)),w);
+        for(const key of ['lean','compression','roll','hopHeight','power','beam']){
+          if(entry[key]!=null)rest[key]+=(entry[key]-rest[key])*w;
+        }
+      }
       lastHome=rest;
       return rest;
     }

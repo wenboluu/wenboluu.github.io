@@ -157,7 +157,12 @@ export async function createTransition({scene,camera,robot,card,metal,sunlit,ren
    for(const i of [0,5,8,9]) projection.elements[i]+=(B.projection.elements[i]-projection.elements[i])*u;
    return {position,quaternion,projection};
  }
- let lifeStarted=false;
+ let lifeStarted=false, papersStarted=false;
+ function preparePapers(){
+   if(papersStarted)return;
+   papersStarted=true;
+   papers.warmup?.();
+ }
  function prepareLife(){
    if(lifeStarted)return;
    lifeStarted=true;
@@ -165,10 +170,11 @@ export async function createTransition({scene,camera,robot,card,metal,sunlit,ren
  }
  function prepareWhenStill(){
    if(lifeStarted)return;
-   if(playing||document.hidden){setTimeout(prepareWhenStill,350);return;}
+   if(playing||partners.opening||document.hidden){setTimeout(prepareWhenStill,350);return;}
    prepareLife();
  }
  function travel(target,via) {
+   if(target!==0)preparePapers();
    if(target===2)prepareLife();
    lamp?.noticeLight(0,false);
    from=s;to=target;transit.start();
@@ -329,9 +335,12 @@ export async function createTransition({scene,camera,robot,card,metal,sunlit,ren
      // portrait and paper frames, even on a warm local cache.
      if (s===2) {
        prepareLife();
-       requestAnimationFrame(()=>papers.warmup?.());
+       requestAnimationFrame(preparePapers);
      } else {
-       papers.warmup?.();
+       // Leave the first animation frames clear of figure decoding and
+       // texture uploads. Navigation can always preempt this short delay.
+       if(partners.opening)setTimeout(preparePapers,420);
+       else preparePapers();
        setTimeout(prepareWhenStill,s===1?350:2600);
      }
    },
