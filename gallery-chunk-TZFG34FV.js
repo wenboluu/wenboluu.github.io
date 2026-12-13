@@ -1,0 +1,1 @@
+var u=33.333333333333336;function d(){let e,t;return{start(){e=void 0,t=0},tick(r){return e!==void 0&&(t+=Math.min(25,Math.max(0,r-e))),e=r,t}}}function l(){let e=0;return(t,r)=>r?t<e-3?!1:(e=(t-e<u/2?e:t)+u,!0):(e=0,!0)}function c(e,t,r,i,o){let n=t?120:r?65:48;return o||e>n&&(!i||e>n*1.5)}export{d as a,l as b,c};

@@ -15,7 +15,9 @@ const lighting={name:'lossless-ltc',setup(builder){
 const out='preview';
 await mkdir(out,{recursive:true});
 const worker=(await build({entryPoints:['arm-worker.js'],bundle:true,minify:true,write:false})).outputFiles[0].text;
-const options={plugins:[lighting],bundle:true,minify:true,format:'esm',splitting:true,outdir:out,metafile:true,
+const pages=process.argv.includes('--pages');
+const names=pages?{entryNames:'gallery-[name]-[hash]',chunkNames:'gallery-[name]-[hash]'}:{};
+const options={...names,plugins:[lighting],bundle:true,minify:true,format:'esm',splitting:true,outdir:out,metafile:true,
   alias:{three:resolve('vendor/three.module.min.js')},target:'es2022'};
 const result=await build({...options,entryPoints:['scene.js','variants/curve.js','variants/corner.js','variants/partitions.js']});
 const links=new Set();
@@ -24,12 +26,14 @@ function preload(path,group=links){
   group.add(path);
   for(const file of result.metafile.outputs[path].imports)if(file.kind==='import-statement')preload(file.path,group);
 }
-preload('preview/scene.js');
+const entries=Object.keys(result.metafile.outputs);
+const entry=entries.find(file=>result.metafile.outputs[file].entryPoint==='scene.js');
+preload(entry);
 const gallery=new Set();
 for(const path of Object.keys(result.metafile.outputs)){
-  if(/\/(transition|curve)-/.test(path)) preload(path,gallery);
+  if(/\/(?:gallery-)?(transition|curve)-/.test(path)) preload(path,gallery);
 }
-let html=await readFile('index.html','utf8');
+let html=await readFile('source.html','utf8');
 const css=await Promise.all([...html.matchAll(/<link rel="stylesheet" href=".\/(.*?\.css)\?/g)].map(m=>readFile(m[1],'utf8')));
 const style=(await build({stdin:{contents:css.join('\n'),loader:'css'},minify:true,write:false})).outputFiles[0].text;
 // Small social glyphs share the first response instead of occupying four connections.
@@ -42,7 +46,7 @@ html=html.replace(/  <link rel="stylesheet".*\n/g,'').replace(/  <script type="i
  .replace(/      \/\/ Discover deep[\s\S]*?      if \(\['#research'/,"      if (['#research'")
  .replace('<link rel="preload" href="./assets/portrait-full.webp" as="image">','')
  .replaceAll('src="./assets/portrait-full.webp"', 'data-portrait="./assets/portrait-full.webp"')
- .replace('./scene.js?v=104','./scene.js')
+ .replace(/\.\/scene\.js\?v=\d+/, './'+entry.slice(8))
  .replace('  <meta name="description"', '<script>if(!new URLSearchParams(location.search).has("static")){for(const p of '+JSON.stringify([...links].map(p=>p.slice(8)))+'){const l=document.createElement("link");l.rel="modulepreload";l.href=p;document.head.append(l)}}</script>  <meta name="description"')
  .replace('  <meta name="description"',`  <style>${style}</style>
   <script>
@@ -99,4 +103,9 @@ await writeFile(out+'/index.html',html);
 await writeFile(out+'/arm-worker.js',worker);
 await cp('assets',out+'/assets',{recursive:true});
 await cp('data',out+'/data',{recursive:true});
+if(pages){
+  // Copy only this build's module graph, never local experiments in preview/.
+  for(const file of entries)await cp(file,file.slice(8));
+  await writeFile('index.html',html);
+}
 console.log([...links]);

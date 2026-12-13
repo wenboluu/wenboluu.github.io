@@ -53,7 +53,7 @@ function insert(html,name,body) {
   return html.slice(0,a+start.length)+'\n'+body+'\n  '+html.slice(b);
 }
 
-// Only update marked blocks. The served HTML is also the source for the intro.
+// Only update marked blocks. The source HTML is also the source for the intro.
 export function render(html) {
   const content = `  <section class="reading" id="research" aria-labelledby="publications">
     <h2 id="publications">Publications</h2>
@@ -68,6 +68,6 @@ ${LIFE_STORIES.filter(s=>s.photo).map(photograph).join('\n')}
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
-  const file=new URL('./index.html',import.meta.url);
+  const file=new URL('./source.html',import.meta.url);
   writeFileSync(file,render(readFileSync(file,'utf8')));
 }

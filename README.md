@@ -4,7 +4,7 @@
 
 Use Node 18+ and Python 3. Run `npm run preview` and open http://127.0.0.1:4183/ locally. No package installation is needed. Append `?static=1` for the reading edition.
 
-Edit publications.js, research-figures.js and life-stories.js for content. Run `npm run content` to refresh index.html, then `npm test`.
+Edit publications.js, research-figures.js and life-stories.js for content. Edit the introduction in source.html. Run `npm run content` to refresh the reading edition, then `npm run pages` and `npm test`. Commit index.html and the generated gallery-*-HASH.js modules with each release.
 
 ## Credits
 
@@ -13,7 +13,7 @@ Tabler Icons and Three.js use MIT licenses. Inter uses OFL. Map relief uses Natu
 ## Staged opening preview
 
 Run `npm ci` and `npm run build` to generate the optimized static site under
-`preview/`. The source server still works without a build. The build checks
+`preview/`. Open /source.html to check the source without a build. The build checks
 that the decoded area-light lookup table matches every original bit.
 
 For a local comparison, export commit 02099e5 to a separate directory and run

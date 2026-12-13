@@ -7,7 +7,8 @@
     "start": "python3 -m http.server 4173 --bind 127.0.0.1",
     "preview": "python3 -m http.server 4183 --bind 127.0.0.1",
     "content": "node static-content.mjs",
-    "build": "node build-preview.mjs"
+    "build": "node build-preview.mjs",
+    "pages": "node build-preview.mjs --pages"
   },
   "devDependencies": {
     "esbuild": "0.25.12"
