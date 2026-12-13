@@ -31,7 +31,7 @@ export const LIFE_STORIES=[
   },
   {
     id:'new-york-city',title:'New York City',
-    note:'My second home. Somehow the skyline at night still feels new to me.',
+    note:'My second home. Whenever I think of New York, I can almost smell that cool, clean night air.',
     photo:'./assets/life/new-york-city.jpg',coordinate:[-74.01,40.71],focus:[.59,.5],
   },
 ];

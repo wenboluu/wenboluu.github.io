@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {LIFE_STORIES} from './life-stories.js?v=10';
+import {LIFE_STORIES} from './life-stories.js?v=11';
 import {photoQueue} from './life-photos.js';
 import {contact,plate,surface} from './life-relief.js?v=7';
 import {WIDTH,DEPTH,frameCrop,groupPins,layout,projectionFit,wallLabel} from './projection-layout.js?v=87';

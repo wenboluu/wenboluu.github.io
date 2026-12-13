@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {LIFE_STORIES,layOutPrints} from './life-stories.js?v=9';
+import {LIFE_STORIES,layOutPrints} from './life-stories.js?v=11';
 import {photoCrop,photoQueue} from './life-photos.js?v=1';
 import {makeRelief,canvasTexture,contact,surface} from './life-relief.js?v=1';
 
