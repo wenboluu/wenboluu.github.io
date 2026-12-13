@@ -1,0 +1,26 @@
+<!doctype html><title>Staged gallery test</title><style>iframe{position:absolute;inset:0;border:0;width:100%;height:100%}pre{position:absolute;bottom:0;left:0;background:white}</style>
+<pre>Starting</pre>
+<script type=module>
+const log=document.querySelector('pre'), params=new URLSearchParams(location.search);
+const rows=[];
+for(const mode of (params.get('runs')||'noon').split('')){
+ const frame=document.createElement('iframe');
+ frame.src='./'+(mode===mode.toUpperCase()?'raw/':'')+(mode.toLowerCase()==='o'?'old/':'')+'?theme=day&cold=1&opening=B';
+ document.body.prepend(frame);
+ const start=performance.now();
+ while(!frame.contentWindow.performance.getEntriesByName('gallery-ready').length){
+  if(performance.now()-start>7000)throw Error(log.textContent+=' Timeout');
+  await new Promise(requestAnimationFrame);
+ }
+ const perf=frame.contentWindow.performance;
+ const m=perf.getEntriesByName('arm-mesh')[0];
+ const resources=perf.getEntriesByType('resource');
+ const mark=n=>Math.round(perf.getEntriesByName(n)[0]?.startTime);
+ const portrait=mark('portrait-ready')||mark('gallery-ready');
+ rows.push([mode,mark('first-contentful-paint'),portrait,mark('gallery-ready'),...['js-ready','gl-ready','studio-ready','model-ready','compiled','mirror','submitted'].map(mark),Math.round(m.duration),Math.round(resources.filter(r=>r.responseEnd<=portrait).reduce((s,r)=>s+r.transferSize,0)/1024)]);
+ if(params.has('trace'))rows.push(resources.filter(r=>r.responseEnd<=portrait).map(r=>[r.name.split('/').pop(),Math.round(r.startTime),Math.round(r.responseEnd),r.transferSize]));
+ frame.remove();log.textContent=JSON.stringify(rows);
+ await new Promise(r=>setTimeout(r,350));
+}
+log.textContent='Done '+JSON.stringify(rows)
+</script>
