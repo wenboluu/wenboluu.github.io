@@ -63,10 +63,32 @@ async function meshInWorkers() {
 let armPromise = null;
 export const prefetchArm = () => (armPromise ??= armMeshes());
 async function armMeshes() {
+  const start = performance.now();
+  const params = new URLSearchParams(location.search);
+  const cold = params.get('cold') === '1';
+  function finish(meshes, source) {
+    performance.measure('arm-mesh', {start, detail:{source}});
+    return meshes;
+  }
+  if (params.get('mesh') === 'offline') {
+    try {
+      const {loadArmAsset} = await import('./arm-mesh.js');
+      return finish(await loadArmAsset(cold), 'offline');
+    } catch (error) {
+      console.warn('Falling back to local arm generation', error);
+    }
+  }
   let cache = null;
-  try { cache = await caches.open('wl-arm-mesh'); const hit = await cache.match(CACHE_KEY); if (hit) return unpack(await hit.arrayBuffer()); } catch (e) { cache = null; }
+  if (!cold) {
+    try {
+      cache = await caches.open('wl-arm-mesh');
+      const hit = await cache.match(CACHE_KEY);
+      if (hit) return finish(unpack(await hit.arrayBuffer()), 'cache');
+    } catch { cache = null; }
+  }
   let out = null;
-  try { out = await meshInWorkers(); } catch (e) { out = null; }
+  try { out = await meshInWorkers(); } catch { /* No workers available. */ }
+  const source = out ? 'workers' : 'main';
   if (!out) {
     out = {};
     for (const p of PARTS) {
@@ -83,7 +105,7 @@ async function armMeshes() {
     if (window.requestIdleCallback) window.requestIdleCallback(save, {timeout:3000});
     else setTimeout(save, 1000);
   }
-  return out;
+  return finish(out, source);
 }
 
 export async function buildRobot({metal, seam, led, pad}) {
