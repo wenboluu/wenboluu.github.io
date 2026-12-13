@@ -8,4 +8,4 @@ Edit publications.js, research-figures.js and life-stories.js for content. Run `
 
 ## Credits
 
-Shark model [Blahaj by Kaine_G](https://sketchfab.com/3d-models/blahaj-ce981de49111488c81ea646067abe1ec), CC BY 4.0, recoloured. Tabler Icons and Three.js use MIT licenses. Inter uses OFL. Map relief uses Natural Earth coastlines and ETOPO1 elevations from [Worldsmith](https://github.com/TheDatawiz-dot/Worldsmith). Travel photos by Wenbo Lu. Publication figures from the linked works and [state-free policy demonstration](https://statefreepolicy.github.io/).
+Tabler Icons and Three.js use MIT licenses. Inter uses OFL. Map relief uses Natural Earth coastlines and ETOPO1 elevations from [Worldsmith](https://github.com/TheDatawiz-dot/Worldsmith). Travel photos by Wenbo Lu. Publication figures from the linked works and [state-free policy demonstration](https://statefreepolicy.github.io/).

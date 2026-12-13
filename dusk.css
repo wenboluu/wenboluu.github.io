@@ -19,8 +19,6 @@ html[data-theme=dusk]{
 [data-theme=dusk] .socials a{border-color:#b5cbea44}
 [data-theme=dusk] .socials a:hover{border-color:var(--ink)}
 [data-theme=dusk] .socials img{filter:brightness(0) invert(1)}
-[data-theme=dusk] .credits{color:#a7b5c4}
-[data-theme=dusk] .credits a{text-decoration-color:#a7b5c44a}
 
 [data-theme=dusk] .research-selection,
 [data-theme=dusk] .research-selection p strong,

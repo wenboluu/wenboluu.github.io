@@ -13,7 +13,7 @@ html:not([data-studio]) .hero-inner,.reading {
 html:not([data-studio]) .intro {margin:0;padding:0;overflow:visible;max-width:none}
 html:not([data-studio]) .intro p {max-width:60ch}
 html:not([data-studio]) .socials {justify-content:flex-start;gap:10px 18px}
-html:not([data-studio]) .scene-wrap,html:not([data-studio]) .credits,
+html:not([data-studio]) .scene-wrap,
 html:not([data-studio]) .gallery-nav,html:not([data-studio]) .nav-mark {display:none}
 html[data-studio] .reading-photo {display:none}
 .reading-photo {float:right;width:min(23%,180px);margin:0 0 20px 4%;border-radius:4px}

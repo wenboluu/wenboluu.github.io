@@ -44,12 +44,7 @@ h1{margin:0 0 30px;font-size:clamp(44px,4.6vw,68px);line-height:1.04;letter-spac
 #scene.load-error .fallback p{opacity:1;animation:none}
 #scene.ready .fallback{display:none}
 
-/* model credits: present, legible on focus/hover, out of the way */
-.credits{position:relative;z-index:1;margin:0 auto;padding:0 48px 14px;max-width:1280px;width:100%;font-size:11px;color:#a3a9b0}
-.credits a{text-decoration:underline;text-decoration-color:rgba(0,0,0,.15);text-underline-offset:2px}
-.credits a:hover{color:var(--ink)}
 @media (max-width:900px){
-  .credits{padding:0 24px 12px}
   .site-header{padding:0 24px;height:84px}
   .hero-inner{grid-template-columns:1fr;padding:0 24px 24px;gap:0;align-items:start}
   /* photo first, so the arm and the face are on the first screen */

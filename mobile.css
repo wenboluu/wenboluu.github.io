@@ -24,7 +24,6 @@
   .socials {gap:6px 9px;justify-content:space-between;margin:13px 0}
   .socials a {font-size:clamp(11px,3vw,14px);gap:4px;min-height:35px}
   .socials img {width:1.15em;height:1.15em}
-  .credits {padding:0 66px 0 var(--gutter);font-size:9px;bottom:calc(17px + env(safe-area-inset-bottom));color:var(--body)}
   .gallery-nav button {width:48px;height:44px;bottom:calc(3px + env(safe-area-inset-bottom))}
   .gallery-nav [data-step="-1"] {left:calc(var(--gutter) - 11px)}
   .gallery-nav [data-step="1"] {right:calc(var(--gutter) - 11px)}
@@ -64,7 +63,6 @@
   .intro .personal {font-size:12px}
   .socials {margin:7px 0 9px;gap:4px 6px}
   .socials a {min-height:31px}
-  .credits {font-size:8px}
   .projection-controls.wall-caption span:not([data-side]) {
     top:calc(35.32dvh + min(22.62dvh,40.9vw / var(--photo-ratio,1)) + 7px);
     font-size:14px;
