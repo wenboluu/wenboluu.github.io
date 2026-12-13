@@ -213,6 +213,7 @@ export function createStudio(renderer, scene) {
   const reflUniforms = {uReflectionWeight:{value:1}, uRefl: {value: blurRT[1].texture}, uMirrorView:{value:new THREE.Matrix4()},
     uBase: {value: new THREE.Vector2(BASE[0], BASE[2])}};
 
+  const windowStudy = new URLSearchParams(location.search).get('daylight') === 'window';
   const roomMaterial = sunlit(new THREE.MeshStandardMaterial({color: new THREE.Color().setRGB(.84, .862, .89, THREE.LinearSRGBColorSpace), roughness: .95, envMapIntensity: 1.25}),
     shader => {
       Object.assign(shader.uniforms, reflUniforms);
@@ -240,6 +241,12 @@ export function createStudio(renderer, scene) {
             // A fixed world-space falloff leaves the portrait bay untouched.
             float bounce = smoothstep(4., 9., vStudioWorld.x) * (1. - vFloor);
             reflectedLight.indirectDiffuse += bounce * vec3(.155,.163,.173);
+            ${windowStudy ? `// Reduce fill on plaster and satin, preserving the window key.
+            float bay = smoothstep(-2.8, 1.8, vStudioWorld.x) * (1.-smoothstep(4.,9.,vStudioWorld.x));
+            float fillCut = mix(.06,.29,bay) * (1. - uTwilight);
+            reflectedLight.indirectDiffuse *= 1. - fillCut;
+            reflectedLight.indirectSpecular *= 1. - fillCut;
+            reflectedLight.directDiffuse *= 1. - fillCut * .32;` : ''}
             reflectedLight.indirectDiffuse *= ao; reflectedLight.directDiffuse *= mix(1., ao, .85); }`)
         .replace('#include <opaque_fragment>', `
           // Fade the daylight in stops before adding the satin reflection.
