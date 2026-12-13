@@ -44,26 +44,30 @@ function unpack(buf) {
 async function meshInWorkers() {
   const n = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 1));
   const url = new URL('./arm-worker.js?v=3', import.meta.url);
-  const workers = Array.from({length: n}, () => new Worker(url, {type: 'module'}));
+  const workers = window.earlyArmWorkers || Array.from({length: n}, () => new Worker(url, {type: 'module'}));
+  delete window.earlyArmWorkers;
   // largest parts first, dealt round-robin
   const order = [3, 1, 2, 5, 4, 0, 6, 7, -1].map(i => PARTS.find(p => p.index === i));
   const out = {};
-  await Promise.all(workers.map((w, k) => new Promise((resolve, reject) => {
+  try { await Promise.all(workers.map((w, k) => new Promise((resolve, reject) => {
     const jobs = order.filter((_, j) => j % n === k);
     let left = jobs.length;
     if (!left) return resolve();
     w.onmessage = ({data}) => { out[data.name] = data; if (--left === 0) resolve(); };
     w.onerror = reject;
-    w.postMessage({jobs});
-  })).map(p => p.finally(() => {})));
-  workers.forEach(w => w.terminate());
+    if(w.early){
+      for(const data of w.early)w.onmessage({data});
+      if(w.failed)reject(w.failed);
+    }else w.postMessage({jobs});
+  }))); } finally { workers.forEach(w => w.terminate()); }
   return out;
 }
 // Start as early as possible (scene.js calls this before setting up lights).
 let armPromise = null;
 export const prefetchArm = () => (armPromise ??= armMeshes());
 async function armMeshes() {
-  const start = performance.now();
+  window.armStarted=true;
+  const start = window.armMeshStart ?? performance.now();
   const params = new URLSearchParams(location.search);
   const cold = params.get('cold') === '1';
   function finish(meshes, source) {

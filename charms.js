@@ -3,7 +3,7 @@ import * as THREE from 'three';
 // The NYU coin (built here from primitives) and the IKEA BLÅHAJ shark (third-party model converted by work/build-charm-models.py;
 // credit in work/models/README.md and on the page). Each group's origin is its jump ring; the charm
 // hangs along -y.
-export async function buildCharms({metal, sunlit}) {
+export async function buildCharms({metal, sunlit, pending}) {
   function mesh(geo, mat, parent, pos = [0, 0, 0]) {
     if (mat && !mat.userData.sunlit) { sunlit(mat); mat.userData.sunlit = true; }
     const m = new THREE.Mesh(geo, mat); m.position.set(...pos); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
@@ -34,7 +34,8 @@ export async function buildCharms({metal, sunlit}) {
   }
   // ---- model-based charms (see work/build-charm-models.py for sources) ----
   async function loadPacked(url) {
-    const buf = await (await fetch(url)).arrayBuffer();
+    const buf = await (window.earlyShark ?? fetch(url).then(r=>r.arrayBuffer()));
+    delete window.earlyShark;
     const n = new DataView(buf).getUint32(0, true);
     const header = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n)));
     const base = 4 + n, T = {f32: Float32Array, u32: Uint32Array, u16: Uint16Array, u8: Uint8Array};
@@ -50,8 +51,12 @@ export async function buildCharms({metal, sunlit}) {
     }
     return parts;
   }
-  const tex = async (url, srgb) => {
-    const t = await new THREE.TextureLoader().loadAsync(url);
+  const tex = (url, srgb) => {
+    const t = new THREE.Texture();
+    pending.push(new THREE.ImageLoader().loadAsync(url).then(image=>{
+      t.image=image;
+      t.needsUpdate=true;
+    }));
     t.flipY = false; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
   };
   const [sharkParts, sharkColor, sharkNormal, teethTex] = await Promise.all([

@@ -1,6 +1,8 @@
 // World-space choreography for the portrait bay. The photograph remains
 // rigidly grasped; the chains respond to the wrist's actual acceleration.
 export const duration = 3.64;
+// The wrist finishes settling before the lamp finishes its nod.
+export const armRelease = 3.27;
 
 // IK solution with the photograph lowered and tipped toward the floor,
 // clear of both the pendant sweep and the lamp's path in the foreground.
@@ -21,7 +23,7 @@ export function opening(t,{rest,base,home,start}) {
   const rise = clamp((t-1.5)/1.46);
   const lift = rise**3*(10-15*rise+6*rise**2);
   const arc = 4*lift*(1-lift);
-  const settle = beat(2.68,2.93,3.27);
+  const settle = beat(2.68,2.93,armRelease);
   const joints = asleep.map((q,i)=>lerp(q,rest[i],lift));
   joints[0] += .024*knock + .058*arc;
   joints[1] -= .018*knock + .048*arc;

@@ -6,9 +6,9 @@ import {buildRobot, prefetchArm} from './robot.js?v=104';
 import {buildCharms, buildChainLinks} from './charms.js?v=2';
 import {ChainPendant, HoverSpin, separate, springStep, clamp} from './physics.js?v=3';
 import {solveIK, stepNullSpace, forward, poseError, goalFrame, mul3, rotFromAxisAngle, REST_GUESS, BASE, CARD, GRASP, GRASP_A, HOME} from './kinematics.js?v=2';
-import {createTransition} from './transition.js?v=104';
+import * as morning from './opening-morning.js';
 import {playAt,encounters,playDuration,createLipProbe} from './lamp-play.js?v=3';
-import {sampleHeroMotion, sampleHeroPosture, duet, HERO_GESTURES, HERO_REST_DZ as REST_DZ, GREETING_DURATION} from './hero-motion.js?v=84';
+import {sampleHeroMotion, sampleHeroPosture, wakePosture, duet, HERO_GESTURES, HERO_REST_DZ as REST_DZ, GREETING_DURATION} from './hero-motion.js?v=84';
 
 const host = document.querySelector('#scene');
 const hero = document.querySelector('.hero');
@@ -24,15 +24,20 @@ const CHARMS = [                          // anchor x on the bottom rail, chain 
 ];
 
 export async function start() {
+  performance.mark("js-ready");
   const renderer = new THREE.WebGLRenderer({antialias: true, powerPreference: 'high-performance'});
   prefetchArm();          // arm meshing runs in workers while the rest is set up
-  const entrance = params.get('opening');
+  const entrance = params.get('opening') || 'B';
   const preview = !paused && !params.has('still') && !params.has('position')
     && !['#research','#life','#publications'].includes(location.hash)
     && params.get('guide')!=='off' && innerWidth>720;
-  const clipPromise = !preview ? null : entrance==='B' ? import('./opening-morning.js')
+  const clipPromise = !preview ? null : entrance==='B' ? morning
     : entrance==='C' ? import('./opening-late.js') : null;
-  const portraitPromise = new THREE.TextureLoader().loadAsync('./assets/portrait-full.webp');
+  const portraitImage=document.querySelector('.reading-photo');
+  const portrait=new THREE.Texture(portraitImage);
+  if(!portraitImage.getAttribute('src'))window.loadPortrait();
+  const portraitPromise=portraitImage.decode().then(()=>{portrait.needsUpdate=true;});
+  const pending=[portraitPromise];
   // Keep the asset request parallel with meshing; start() handles failures below.
   portraitPromise.catch(() => {});
   const profile=params.get('profile')==='1'?(await import('./frame-profile.js?v=6')).createProfile(renderer):null;
@@ -65,7 +70,9 @@ export async function start() {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf1f1ef);
   const camera = new THREE.PerspectiveCamera();
+  performance.mark("gl-ready");
   const studio = createStudio(renderer, scene);
+  performance.mark("studio-ready");
   const {sunlit} = studio;
 
   // Matte, pale satin silver for every shell, knuckle, cap and the frame.
@@ -89,7 +96,7 @@ export async function start() {
   const pad = sunlit(new THREE.MeshStandardMaterial({color: 0x3a3f44, roughness: .85}));
 
   const [robot, charms] = await Promise.all([
-    buildRobot({metal, seam, led, pad}), buildCharms({metal, sunlit})
+    buildRobot({metal, seam, led, pad}), buildCharms({metal, sunlit,pending})
   ]);
   scene.add(robot.root);
 
@@ -122,7 +129,7 @@ export async function start() {
   const edgePath = new THREE.CatmullRomCurve3(rounded(CARD.w - .004, CARD.h - .004, 0.038).getPoints(40).map(p => new THREE.Vector3(p.x, p.y, 0)), true);
   const edge = new THREE.Mesh(new THREE.TubeGeometry(edgePath, 240, 0.0042, 8, true), led);
   card.add(edge);
-  const portrait = await portraitPromise;
+  const texturesReady=Promise.all(pending);
   // Crop the full-resolution image in UV space, retaining the existing framing.
   portrait.repeat.set(0.70, 0.7825);
   portrait.offset.set(0.15, 1 - 0.7825);
@@ -159,6 +166,8 @@ export async function start() {
   let q = solveIK(REST_GUESS, goalFrame([0, 0, 0, 0, 0]), {rest: REST_GUESS, iterations: 400, nullGain: 0.02});
   const rest = [...q];
   q = solveIK(q, goalFrame([0, 0, REST_DZ, 0, 0]), {rest, iterations: 200});
+  // Refine the held pose once, without bias toward a second elbow solution.
+  q=solveIK(q,goalFrame([0,0,REST_DZ,0,0]),{nullGain:0,damping:.001});
   const idleRest = [...q];
   let offset = [0, 0, REST_DZ, 0, 0, 0], offVel = [0, 0, 0, 0, 0, 0];   // dx, dy, dz, yaw, pitch, roll
   let jointSpeed = 0;                                       // smoothed, rad/s
@@ -167,24 +176,27 @@ export async function start() {
   function sampleEntrance(t){
     return opening?.opening(t,context);
   }
-  let wasTransitioning = false;
+  let waking=false;
+  const stretch=params.get('stretch')!=='off';
 
   const anchor = new THREE.Vector3(), down = new THREE.Vector3(0, -1, 0), tmp = new THREE.Vector3();
   function anchorAt(i) { anchor.set(CHARMS[i].x, ANCHOR_Y, 0); card.localToWorld(anchor); return anchor.toArray(); }
-  function applyPose(dt) {
+  function applyPose(dt, time=simTime) {
     const prev = q;
     const nullIdle=!!dt&&!transition?.active&&hover<.12&&simTime-greetAt>GREETING_DURATION&&!params.has('still');
-    const narrativeJoints = cue?.joints ?? transition?.joints();
+    const directed=cue && !(waking && time>=morning.armRelease);
+    const narrativeJoints = directed ? cue.joints : transition?.joints();
     if (narrativeJoints) q = narrativeJoints;
     else {
       const goal = goalFrame(offset);
       // A tiny roll comes from rigid joint motion, never rotating the photo
       // independently of its gripping fingers. Keep the original workspace bounds.
       goal.R = mul3(rotFromAxisAngle([0, 0, 1], clamp(offset[5], -0.13, 0.13)), goal.R);
-      q = solveIK(wasTransitioning ? rest : q, goal, {rest, iterations: wasTransitioning ? 120 : dt ? 4 : 60, nullGain:nullIdle?0:.08, dt: wasTransitioning ? null : dt});
+      // Continue from the actual joint configuration, even on the first idle step.
+      q = solveIK(q, goal, {rest, iterations:dt?4:60, nullGain:nullIdle?0:.08, dt});
     }
     if(nullIdle&&!narrativeJoints) {
-      const posture=sampleHeroPosture(simTime);
+      const posture=waking ? wakePosture(time-morning.armRelease,stretch) : sampleHeroPosture(time);
       const target=goalFrame(offset);
       target.R=mul3(rotFromAxisAngle([0,0,1],clamp(offset[5],-.13,.13)),target.R);
       q=stepNullSpace(q,target,{preferred:idleRest.map((v,k)=>v+posture[k]),dt});
@@ -195,7 +207,6 @@ export async function start() {
         document.body.dataset.heroJoints=JSON.stringify(q.map(v=>+v.toFixed(5)));
       }
     }
-    wasTransitioning = !!narrativeJoints;
     if (dt) {
       const sp = Math.hypot(...q.map((v, k) => v - prev[k])) / dt;
       jointSpeed += (sp - jointSpeed) * Math.min(1, dt * 6);
@@ -204,7 +215,7 @@ export async function start() {
     robot.root.updateMatrixWorld(true);
     transition?.afterPose();
   }
-  applyPose(null);
+  applyPose(null,0);
   pendants.forEach((p, i) => p.sim.reset(anchorAt(i)));
   if (params.has('still')) {
     for (let k = 0; k < 2400; k++) { pendants.forEach((p, i) => p.sim.step(anchorAt(i), 1 / 120)); separate(pendants.map(p => p.sim), drops); }
@@ -388,21 +399,78 @@ export async function start() {
     nextExchange=opening.duration+2.4;
     led.emissiveIntensity=.575*(cue?.led??1);
   }
+  // Render a complete, physically lit portrait before loading the other bays.
+  // A dark spotlight keeps the shader layout identical when the lamp enters.
+  const gl=renderer.getContext();
+  const staged=cue && entrance==='B' && params.get('staged')!=='0';
+  const portraitObjects=()=>[robot.root,...(card.parent===scene?[card]:[]),...pendants.flatMap(p=>[p.group,...p.links])];
+  if(!staged)window.preloadGallery?.();
+  if(staged){
+    applyPose(null,0);
+    pendants.forEach((p,i)=>p.sim.reset(anchorAt(i)));
+    drawPendants();
+    const spot=new THREE.SpotLight(0xffdfb7,0,5.5,.47,.92,2);
+    spot.castShadow=true;
+    spot.shadow.mapSize.set(256,256);
+    spot.position.set(...context.start);
+    scene.add(spot);
+    studio.setReflectionWeight(1);
+    performance.mark("model-ready");
+    // Prewarm both shader variants while full-resolution textures decode.
+    renderer.compile(scene,camera);
+    studio.compileMirror(camera);
+    gl.flush();
+    window.preloadGallery?.();
+    await texturesReady;
+    performance.mark("compiled");
+    studio.reflect(camera,portraitObjects());
+    performance.mark("mirror");
+    renderer.shadowMap.needsUpdate=true;
+    renderer.render(scene,camera);
+    performance.mark('submitted');
+    document.body.dataset.station='0';
+    host.classList.add('ready');
+    document.body.classList.add('studio-ready');
+    const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    gl.flush();
+    await new Promise(resolve=>{
+      const deadline=performance.now()+250;
+      function painted(){
+        if(fence&&performance.now()<deadline&&gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
+          setTimeout(painted,4);
+          return;
+        }
+        if(fence)gl.deleteSync(fence);
+        performance.mark('portrait-ready');
+        resolve();
+      }
+      requestAnimationFrame(painted);
+    });
+    spot.removeFromParent();
+    spot.dispose();
+  }
+  await texturesReady;
+  const {createTransition}=await import('./transition.js?v=104');
+  if(reduced.matches || ['#research','#life','#publications'].includes(location.hash)){
+    cue=null;
+    partners.opening=null;
+  }
   transition = await createTransition({scene, camera, robot, card, metal, sunlit, rest, renderer, roomMaterial:studio.room.material,partners,lampReply,profile});
   if(!transition.companion||transition.active)cue=null;
-  applyPose(null);
+  waking=!!cue && opening===morning;
+  applyPose(null,0);
   pendants.forEach((p,i) => p.sim.reset(anchorAt(i)));
   const reflectionObjects = () => {
-    const objects=[robot.root,...(card.parent===scene?[card]:[]),...pendants.flatMap(p=>[p.group,...p.links]),...transition.reflectionObjects];
+    const objects=[...portraitObjects(),...transition.reflectionObjects];
     return objects.filter((object,index)=>{if(objects.indexOf(object)!==index)return false;for(let parent=object.parent;parent;parent=parent.parent)if(objects.includes(parent))return false;return true;});
   };
   reduced.addEventListener('change', () => {
     paused = reduced.matches;
     transition.update();
     if (paused) {
-      cue=null; partners.opening=null;
+      cue=null; waking=false; partners.opening=null;
       offset = [0,0,REST_DZ,0,0,0]; offVel.fill(0); hover = 0;
-      applyPose(null);
+      applyPose(null,0);
       pendants.forEach((p,i) => p.sim.reset(anchorAt(i)));
       drawPendants();
     }
@@ -420,21 +488,21 @@ export async function start() {
   }
   // Compile every shader up front, in parallel where the GPU driver allows
   // (KHR_parallel_shader_compile), instead of stalling the first frame.
-  try { await renderer.compileAsync(scene, camera); } catch (e) {}
+  if(!staged)try { await renderer.compileAsync(scene, camera); } catch (e) {}
   // Prime the actual multisampled framebuffer pipeline for the first turn.
   // compileAsync links the shaders but some drivers wait until the first draw.
   if (transition.station===0) transition.primeReading();
   // Render the assembled pose, shadows and floor reflection before revealing it.
   // A separate HTML portrait must never morph/jump into the held photo.
   studio.setReflectionWeight(transition.station<.65 ? 1 : 0);
-  if(transition.station<.65)studio.reflect(camera,reflectionObjects());
+  // The lamp is offstage, and the folded pose is unchanged.
+  if(transition.station<.65 && !(staged && cue))studio.reflect(camera,reflectionObjects());
   renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
   host.classList.add('ready'); host.setAttribute('aria-busy', 'false');
   document.body.classList.add('studio-ready');
   // Don't queue additional full-scene draws or paper uploads behind the
   // first expensive GPU submission. The DOM and navigation stay responsive.
-  const gl=renderer.getContext();
   const initialFrame=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
   gl.flush();
 
@@ -467,7 +535,7 @@ export async function start() {
     // Gate simulation as well as rendering. A pointer movement or a camera
     // trip exits immediately. Steady poses never pay for full-rate IK.
     const greeting=simTime-greetAt<GREETING_DURATION;
-    const idle=!cue&&home&&!greeting&&(!tracking||partners.exchange)&&!(partners.play?.hopHeight||partners.play?.contact);
+    const idle=!cue&&(!waking||simTime>=morning.armRelease+1.65)&&home&&!greeting&&(!tracking||partners.exchange)&&!(partners.play?.hopHeight||partners.play?.contact);
     if(!frameDue(now,!changingLight&&!travel&&!changedPointer&&!greeting&&(idle||transition.idleMotion)))return;
     profile?.begin(now);
     if(changingLight)lighting.step(now);
@@ -563,9 +631,11 @@ export async function start() {
           acc-=STEP;
           if(inspect)document.body.dataset.physicsSteps=String(+(document.body.dataset.physicsSteps||0)+1);
           if(!restingPose){
-            springStep(offset,offVel,beh.o,STEP,30,11);
+            // Do not accumulate an invisible hover offset while the clip owns the wrist.
+            const time=simTime-acc;
+            if(!cue || (waking && time>=morning.armRelease))springStep(offset,offVel,beh.o,STEP,30,11);
             if(cue)cue.joints=sampleEntrance(Math.max(0,elapsed-acc))?.joints;
-            applyPose(STEP);
+            applyPose(STEP,time);
           }
           pendants.forEach((p,i)=>{
             p.sim.step(anchorAt(i),STEP);

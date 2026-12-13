@@ -318,6 +318,18 @@ export function createStudio(renderer, scene) {
       const rw = Math.max(1, Math.round(w * scale)), rh = Math.max(1, Math.round(h * scale));
       reflRT.setSize(rw, rh); blurRT.forEach(t => t.setSize(rw, rh));
     },
+    compileMirror(camera) {
+      const old=renderer.getRenderTarget();
+      renderer.setRenderTarget(reflRT);
+      room.visible=false;
+      try {
+        renderer.compile(scene,camera);
+        renderer.compile(blurScene,blurCam);
+      } finally {
+        room.visible=true;
+        renderer.setRenderTarget(old);
+      }
+    },
     // Render `objects` mirrored in the floor plane with the main camera, blur.
     reflect(camera, objects) {
       reflUniforms.uMirrorView.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);

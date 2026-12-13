@@ -16,6 +16,15 @@ export function sampleHeroPosture(t) {
   return [ .25, 0, -.62, 0, .34, 0, .14 ].map(v=>v*scalar);
 }
 
+// A short shoulder stretch while the lamp settles. Ease the preferred
+// posture, never the photograph. The constrained solver keeps the grip fixed.
+export function wakePosture(age, stretch=true) {
+  const idle=sampleHeroPosture(Math.max(0,age-1.35));
+  if(!stretch || age>=1.65)return idle;
+  const reach=smooth5(age/.52)*(1-smooth5((age-.68)/.97));
+  return idle.map((v,k)=>v+reach*[.073,0,-.175,0,.096,0,.04][k]);
+}
+
 export const HERO_GESTURES=['swing-charms','little-bow','look-at-lamp'];
 // All three gestures keep the pinch point at its original depth.
 // The pendants react to these accelerations through their own chains.

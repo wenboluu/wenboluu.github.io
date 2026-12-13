@@ -32,3 +32,32 @@ test('morning lift stays in joint limits, clears the pendants and settles at idl
   assert.deepEqual([previous.lamp.x,previous.lamp.hopHeight,previous.lamp.z],ctx.home);
   assert.equal(opening(duration,ctx),null);
 });
+
+import {armRelease} from '../opening-morning.js';
+import {wakePosture} from '../hero-motion.js';
+import {stepNullSpace,poseError} from '../kinematics.js';
+
+test('shoulder stretches and relaxes across the lamp handoff without pulling the portrait',()=>{
+  const goal=goalFrame([0,0,HERO_REST_DZ,0,0]);
+  const idle=solveIK(rest,goal,{nullGain:0,damping:.001});
+  const origin=forward(idle),card=cardToWorld(origin,[0,0,0]);
+  for(const fps of [30,60,120]){
+    let q=idle,peak=0,drift=0,elbow=0,change=0;
+    for(let i=0;i<=2*fps;i++){
+      const age=i/fps,prev=q;
+      const offset=wakePosture(age);
+      q=solveIK(prev,goal,{rest:ready,iterations:4,nullGain:0,dt:1/fps});
+      q=stepNullSpace(q,goal,{preferred:idle.map((v,k)=>v+offset[k]),dt:1/fps});
+      const fk=forward(q);
+      const delta=Math.max(...q.map((v,k)=>Math.abs(v-prev[k])));
+      peak=Math.max(peak,delta);
+      drift=Math.max(drift,Math.hypot(...cardToWorld(fk,[0,0,0]).map((v,k)=>v-card[k])));
+      elbow=Math.max(elbow,Math.hypot(...fk.frames[3].p.map((v,k)=>v-origin.frames[3].p[k])));
+      if(Math.abs(age+armRelease-duration)<1/fps)change=Math.max(change,delta);
+      assert.ok(poseError(fk,goal).rot<3e-5);
+    }
+    console.log({fps,peakDeg:peak*180/Math.PI,handoffDeg:change*180/Math.PI,elbow,drift});
+    assert.ok(peak<.14/fps && drift<.00003 && elbow>.012);
+    assert.ok(Math.abs(q[2]-idle[2])<.065);
+  }
+});

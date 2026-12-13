@@ -15,7 +15,8 @@ export async function createTransition({scene,camera,robot,card,metal,sunlit,ren
  const {research,life,links:exhibitLinks,papers,lifeMap,resize:resizeExhibits}=await createExhibits({scene,sunlit,metal,renderer});
  const modes=['corner','curve','partitions'],params=new URLSearchParams(location.search),name=modes.includes(params.get('mode'))?params.get('mode'):'curve';
  const helpers={wall(w,h,d,mat){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat||sunlit(new THREE.MeshStandardMaterial({color:0xf2f2ed,roughness:.94})));}};
- const {createVariant}=await import(`./variants/${name}.js?v=1`);
+ const {createVariant}=await (name==='curve' ? import('./variants/curve.js?v=1') :
+   name==='corner' ? import('./variants/corner.js?v=1') : import('./variants/partitions.js?v=1'));
  const variant=createVariant({THREE,scene,sunlit,metal,research,life,helpers});
  // Fit each exhibit once per viewport. Use the original arc as a guide and
  // interpolate endpoint corrections, including the Life camera's rise.
