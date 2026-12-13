@@ -237,11 +237,15 @@ export async function start() {
   // ---- framing: off-axis perspective so the sculpture sits in its column ----
   const COMPOSE = {x0: -1.21, x1: 1.87, y0: -0.1, y1: 2.55, eyeY: 1.0, dist: 5.4};
   let needsRender = 3;
+  let viewportKey;
   function resize() {
     const W = hero.clientWidth, H = hero.clientHeight, r = host.getBoundingClientRect(), hr = hero.getBoundingClientRect();
     // Match a Retina pixel grid, including thin silver edges. At 1x use a
     // modest supersample. Keep an upper bound for very large monitors.
     const dpr=Math.min(Math.max(1.4,devicePixelRatio||1),2,Math.sqrt(6300000/Math.max(1,W*H)));
+    const key=[W,H,dpr,r.left,r.top,r.width,r.height].join(',');
+    if (key===viewportKey) return;
+    viewportKey=key;
     renderer.setDrawingBufferSize(W,H,dpr);
     renderer.domElement.style.width = W + 'px'; renderer.domElement.style.height = H + 'px';
     // Narrow tablets keep the close crop. Phones fit the arm in a separate row.
@@ -393,6 +397,9 @@ export async function start() {
   // Compile every shader up front, in parallel where the GPU driver allows
   // (KHR_parallel_shader_compile), instead of stalling the first frame.
   try { await renderer.compileAsync(scene, camera); } catch (e) {}
+  // Prime the actual multisampled framebuffer pipeline for the first turn.
+  // compileAsync links the shaders but some drivers wait until the first draw.
+  if (transition.station===0) transition.primeReading();
   // Render the assembled pose, shadows and floor reflection before revealing it.
   // A separate HTML portrait must never morph/jump into the held photo.
   studio.setReflectionWeight(transition.station<.65 ? 1 : 0);

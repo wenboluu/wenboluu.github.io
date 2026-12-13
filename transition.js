@@ -310,6 +310,20 @@ export async function createTransition({scene,camera,robot,card,metal,sunlit,ren
    },
    noticeLight(now,night){lamp?.noticeLight(now,night&&!playing);},
    refreshInk: intro.refreshInk,
+   primeReading(){
+     if(papers.mode!=='list')return;
+     const before=intro.object.visible;
+     try {
+       renderer.setScissor(0,0,2,2);
+       renderer.setScissorTest(true);
+       intro.object.visible=true;
+       renderer.render(scene,camera);
+       renderer.render(scene,researchCamera);
+     } finally {
+       intro.object.visible=before;
+       renderer.setScissorTest(false);
+     }
+   },
    warmup(){
      // Serve a deep link immediately. Keep relief uploads off the initial
      // portrait and paper frames, even on a warm local cache.
