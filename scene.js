@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {idleClock,shadowDue} from './frame-pacing.js?v=2';
 import {createStudio} from './studio.js?v=102';
-import {galleryLight} from './gallery-light.js';
+import {galleryLight} from './gallery-light.js?v=2';
 import {buildRobot, prefetchArm} from './robot.js?v=3';
 import {buildCharms, buildChainLinks} from './charms.js?v=2';
 import {ChainPendant, HoverSpin, separate, springStep, clamp} from './physics.js?v=3';

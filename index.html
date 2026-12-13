@@ -9,6 +9,10 @@
     if (!initialLight) {
       try { initialLight = localStorage.getItem('gallery-light'); } catch {}
     }
+    if (!['day','dusk'].includes(initialLight)) {
+      document.documentElement.dataset.followSystem = 'true';
+      initialLight = matchMedia('(prefers-color-scheme: dark)').matches ? 'dusk' : 'day';
+    }
     if (initialLight === 'dusk') {
       document.documentElement.dataset.theme = 'dusk';
       document.querySelector('meta[name="theme-color"]').content = '#1b2431';
@@ -158,7 +162,17 @@
   </section>
   <!-- reading end -->
   <script type="module">
-    if (document.documentElement.hasAttribute('data-studio')) {
+    const root = document.documentElement;
+    if (!root.hasAttribute('data-studio') && root.dataset.followSystem) {
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      function syncReading() {
+        root.dataset.theme = system.matches ? 'dusk' : 'day';
+        document.querySelector('meta[name="theme-color"]').content = system.matches ? '#1b2431' : '#f3f2ef';
+      }
+      system.addEventListener('change', syncReading);
+      syncReading();
+    }
+    if (root.hasAttribute('data-studio')) {
       // Restart in reading mode to discard any listeners left by a partial
       // initialization. This path also covers unavailable module dependencies.
       const reading = new URL(location.href);
@@ -169,7 +183,7 @@
       }
       document.addEventListener('webglcontextlost', useReadingMode, {capture:true, once:true});
       try {
-        const {start} = await import('./scene.js?v=102');
+        const {start} = await import('./scene.js?v=103');
         await start();
         document.documentElement.dataset.studio = 'ready';
       } catch (error) {

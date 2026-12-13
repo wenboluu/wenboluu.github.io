@@ -49,19 +49,38 @@ export function galleryLight({reduced, studio, transition, interrupt}) {
     if (!clock.active) root.removeAttribute('data-relighting');
     return true;
   }
-  button.addEventListener('click', () => {
-    const next = 1 - clock.target;
+  const system = window.matchMedia?.('(prefers-color-scheme: dark)');
+  function change(next) {
+    if (next === clock.target) return;
     const now = performance.now();
     clock.to(next, now, reduced.matches);
     root.setAttribute('data-relighting','');
     label();
     interrupt();
     transition.noticeLight(now, !!next && !reduced.matches);
+  }
+  function syncSystem() {
+    if (root.dataset.followSystem) change(Number(system.matches));
+  }
+  if (system) {
+    system.addEventListener('change', syncSystem);
+    syncSystem();
+  }
+  button.addEventListener('click', () => {
+    const next = 1 - clock.target;
+    change(next);
     const theme = next ? 'dusk' : 'day';
-    if (window.top===window.self) {
-      try { localStorage.setItem('gallery-light', theme); } catch {}
-    }
     const url = new URL(location.href);
+    // Switching back to the system colour restores automatic changes.
+    const follow = system && next === Number(system.matches);
+    if (follow && !url.searchParams.has('theme')) root.dataset.followSystem = 'true';
+    else delete root.dataset.followSystem;
+    if (window.top===window.self) {
+      try {
+        if (follow) localStorage.removeItem('gallery-light');
+        else localStorage.setItem('gallery-light', theme);
+      } catch {}
+    }
     if (url.searchParams.has('theme')) {
       url.searchParams.set('theme',theme);
       url.searchParams.delete('wake');

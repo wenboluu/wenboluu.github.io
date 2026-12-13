@@ -46,3 +46,26 @@ test('a reduced motion switch updates every room even when persistence is blocke
   assert.deepEqual(room,guide);
   assert.deepEqual(motion,[false,false]);
 });
+
+test('system changes animate until overridden and matching the OS restores automatic lighting',()=>{
+  const events={}, attrs=new Set();
+  const root={dataset:{followSystem:'true'},setAttribute:k=>attrs.add(k),removeAttribute:k=>attrs.delete(k),hasAttribute:k=>attrs.has(k)};
+  const button={setAttribute(){},addEventListener:(k,v)=>events[k]=v};
+  const system={matches:true,addEventListener:(k,v)=>events[k]=v};
+  globalThis.window={matchMedia:()=>system};
+  globalThis.document={documentElement:root,querySelector:s=>s.startsWith('#')?button:{}};
+  globalThis.location=new URL('http://localhost/');
+  const light=galleryLight({reduced:{matches:false},studio:{setTwilight(){}},
+    transition:{setTwilight(){},noticeLight(){},refreshInk(){}},interrupt(){}});
+  const finish=()=>light.step(performance.now()+2000);
+  assert.ok(light.active);
+  finish();
+  assert.equal(root.dataset.theme,'dusk');
+  events.click();finish();
+  system.matches=false;events.change();
+  system.matches=true;events.change();
+  assert.equal(light.active,false);
+  events.click();finish();
+  system.matches=false;events.change();finish();
+  assert.equal(root.dataset.theme,'day');
+});
