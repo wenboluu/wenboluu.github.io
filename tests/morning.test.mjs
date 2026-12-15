@@ -61,3 +61,26 @@ test('shoulder stretches and relaxes across the lamp handoff without pulling the
     assert.ok(Math.abs(q[2]-idle[2])<.065);
   }
 });
+
+test('lamp taps twice, looks up, acknowledges the lift and only then leaves',()=>{
+  const pose=t=>opening(t,ctx);
+  const lamp=t=>pose(t).lamp;
+  for(const fps of [30,60,120]){
+    let strikes=0, touching=false;
+    for(let i=fps;i<3.25*fps;i++){
+      const p=lamp(i/fps);
+      assert.equal(p.x,lamp(1).x);
+      assert.equal(p.hopHeight,0);
+      if(p.lean>.18 && !touching)strikes++;
+      touching=p.lean>.18;
+    }
+    assert.equal(strikes,2);
+  }
+  assert.ok(lamp(1.39).lean<0);
+  assert.ok(lamp(1.95).aim[1]>1);
+  assert.deepEqual(pose(1.95).joints,pose(0).joints);
+  assert.ok(Math.abs(pose(2.6).joints[1]-pose(0).joints[1])>.05);
+  assert.ok(lamp(2.82).aim[1]<lamp(2.6).aim[1]-.6);
+  assert.ok(lamp(3.08).aim[1]>1.3);
+  assert.ok(lamp(3.45).hopHeight>0);
+});
