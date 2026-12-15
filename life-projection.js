@@ -396,7 +396,21 @@ export async function createProjection({life,renderer,screening=true}){
   rig.add(board);
   const wall=projectionSurface(rig,flat,roomDim,twilight);
   const projector={foot:new V(),target:new V(),scale:1,pulse:0,nod:0,output:0};
-  const load=photoQueue(path=>new THREE.ImageLoader().loadAsync(path));
+  // Keep the current reel in memory even when the HTTP cache is empty.
+  const decoded=new Map();
+  const load=photoQueue(async path=>{
+    let timeout;
+    try{
+      const img=await Promise.race([
+        new THREE.ImageLoader().loadAsync(path),
+        new Promise((_,reject)=>{timeout=setTimeout(()=>reject(new Error('Photo timeout')),12000);})
+      ]);
+      await img.decode?.();
+      decoded.set(path,img);
+      if(decoded.size>5)decoded.delete(decoded.keys().next().value);
+      return img;
+    }finally{clearTimeout(timeout);}
+  });
   let changed=false;
   async function relief(){
     try{
@@ -420,9 +434,10 @@ export async function createProjection({life,renderer,screening=true}){
       console.warn('Could not load world map',error);
     }
   }
-  const frame=async index=>{
+  const frame=async (index,priority=true)=>{
     const story=LIFE_STORIES[index];
-    return {index,story,img:await load(story.photo||atlas,true)};
+    const path=story.screen||story.photo||atlas;
+    return {index,story,img:decoded.get(path)??await load(path,priority)};
   };
   // A direct link opens on a particular photograph for close viewing.
   // Ordinary gallery visits still start the sequence at Canyonlands.
@@ -442,6 +457,7 @@ export async function createProjection({life,renderer,screening=true}){
         const first=await frame((start+i)%LIFE_STORIES.length);
         if(current.img)return;
         current=first;
+        prepareReel();
         if(wanted===start)wanted=first.index;
         repaint();
         // Upload the full-size projection once while it is off camera.
@@ -457,6 +473,15 @@ export async function createProjection({life,renderer,screening=true}){
       controls.lastChild.textContent='Photographs unavailable';
     }
   }
+  function prepareReel(){
+    if(!visible||!current.img||document.hidden)return;
+    const count=LIFE_STORIES.length;
+    const offsets=globalThis.navigator?.connection?.saveData?[1]:[1,-1,2,-2];
+    for(const offset of offsets){
+      // Failed speculative loads are retried on selection.
+      frame((current.index+offset+count)%count,false).catch(()=>{});
+    }
+  }
   function syncControls(){
     const button=controls.children[1];
     button.setAttribute('aria-label',autoplay?'Pause slideshow':'Play slideshow');
@@ -466,11 +491,11 @@ export async function createProjection({life,renderer,screening=true}){
   function schedule(){
     clearTimeout(timer);
     if(visible&&!document.hidden&&autoplay&&!opening&&!incoming&&wanted===current.index&&LIFE_STORIES.length>1){
-      timer=setTimeout(()=>step(1),holdMs);
+      timer=setTimeout(()=>select((current.index+1)%LIFE_STORIES.length,1,LIFE_STORIES.length-2),holdMs);
     }
   }
   syncControls();
-  document.addEventListener('visibilitychange',schedule);
+  document.addEventListener('visibilitychange',()=>{prepareReel();schedule();});
   reduced.addEventListener('change',()=>{
     autoplay=!reduced.matches&&requested<0;syncControls();schedule();
   });
@@ -546,7 +571,7 @@ export async function createProjection({life,renderer,screening=true}){
     wall.uniforms.advance.value=stepSign>0?0:1;
     if(incoming)wall.paint(incoming,stepSign>0?0:1);
   }
-  async function select(index,dir){
+  async function select(index,dir,skip=0){
     if(!visible)return;
     clearTimeout(timer);
     wanted=index;queuedDir=dir;
@@ -568,7 +593,9 @@ export async function createProjection({life,renderer,screening=true}){
       incoming=next;stepSign=dir;
       repaint();started=performance.now();
     }catch(error){
-      if(id===request){wanted=current.index;schedule();}
+      if(id!==request||!visible)return;
+      if(skip>0&&autoplay)return select((index+1)%LIFE_STORIES.length,1,skip-1);
+      wanted=current.index;schedule();
       console.warn('Could not load photograph',error);
     }
   }
@@ -626,6 +653,7 @@ export async function createProjection({life,renderer,screening=true}){
         return;
       }
       opening=true;started=null;leaving=null;
+      prepareReel();
       present(-1);repaint();cue(strikeLamp(0,reduced.matches));
     },
     get moving(){return changed||(opening&&!!current.img)||!!incoming||pinMoving;},
@@ -660,6 +688,7 @@ export async function createProjection({life,renderer,screening=true}){
       if(effect.active)present(incoming.index);
       if(effect.done){
         current=incoming;incoming=null;
+        prepareReel();
         if(wanted!==current.index)select(wanted,queuedDir);
         else schedule();
       }

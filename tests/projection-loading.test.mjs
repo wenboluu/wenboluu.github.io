@@ -17,7 +17,7 @@ const element=()=>({
   getContext(){return {clearRect(){},drawImage(){}};},
 });
 globalThis.document={
-  documentElement:element(),body:element(),addEventListener(){},
+  hidden:true,documentElement:element(),body:element(),addEventListener(){},
   createElement:()=>({...element(),children:[element(),element(),element()],lastChild:element()})
 };
 globalThis.location=new URL('https://example.test/?inspect&photo=seattle-rainier#life');
@@ -44,8 +44,68 @@ test('a direct link can open before assets arrive, even with the map and first p
   assert.equal(document.body.dataset.slide,'blank');
   await projection.warmup();
   projection.update(25);
-  assert.deepEqual(calls.map(url=>url.split('/').pop()),['studio-relief.jpg','seattle-rainier.jpg','la-jolla.jpg']);
+  assert.deepEqual(calls.map(url=>url.split('/').pop()),['studio-relief.jpg','seattle-rainier-screen.jpg','la-jolla.jpg']);
   assert.equal(document.body.dataset.slide,'la-jolla');
   assert.ok(projection.links.every(link=>!link.enabled()));
   assert.equal(projection.moving,false);
+});
+
+test('Life warms only on entry and rapid pin selections reuse decoded frames',async t=>{
+  document.hidden=false;
+  t.after(()=>{document.hidden=true;});
+  const calls=[];
+  t.mock.method(THREE.ImageLoader.prototype,'loadAsync',async url=>{
+    if(url.includes('/life/'))calls.push(url);
+    return {width:800,height:600,async decode(){}};
+  });
+  t.mock.method(globalThis,'fetch',async ()=>({ok:false,status:404}));
+  t.mock.method(console,'warn',()=>{});
+  const stage=await createProjection({life:new THREE.Group(),renderer:{initTexture(){}}});
+  stage.camera(new THREE.Matrix4());
+  await stage.warmup();
+  assert.equal(calls.length,1);
+  stage.setVisible(true);
+  stage.update(0);
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  await flush();
+  assert.equal(new Set(calls).size,5);
+  for(const i of [2,4,0,3])stage.links[i].action();
+  await flush();
+  stage.update(100);
+  assert.equal(document.body.dataset.slide,'torres-del-paine');
+  stage.step();
+  await flush();
+  stage.update(200);
+  assert.equal(document.body.dataset.slide,'new-york-city');
+  assert.equal(calls.length,5);
+  stage.setVisible(false);
+});
+
+test('autoplay skips a failed frame instead of replaying the same request forever',async t=>{
+  t.mock.method(globalThis,'matchMedia',()=>({matches:false,addEventListener(){}}));
+  const module=await import(projection+'#autoplay');
+  const old=globalThis.location;
+  globalThis.location=new URL('https://example.test/?inspect#life');
+  t.after(()=>{globalThis.location=old;});
+  t.mock.method(THREE.ImageLoader.prototype,'loadAsync',async url=>{
+    if(url.includes('seattle'))throw new Error('missing photo');
+    return {width:800,height:600};
+  });
+  t.mock.method(globalThis,'fetch',async ()=>({ok:false,status:404}));
+  t.mock.method(console,'warn',()=>{});
+  const stage=await module.createProjection({life:new THREE.Group(),renderer:{initTexture(){}}});
+  stage.camera(new THREE.Matrix4());
+  await stage.warmup();
+  document.hidden=false;
+  t.after(()=>{document.hidden=true;});
+  let advance;
+  t.mock.method(globalThis,'setTimeout',(fn,ms)=>{if(ms===6100)advance=fn;});
+  stage.setVisible(true);
+  stage.update(0);
+  stage.update(2000);
+  assert.equal(document.body.dataset.slide,'canyonlands');
+  await advance();
+  stage.update(performance.now()+500);
+  assert.equal(document.body.dataset.slide,'la-jolla');
+  stage.setVisible(false);
 });

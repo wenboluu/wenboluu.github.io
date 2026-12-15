@@ -15,7 +15,7 @@ export const LIFE_STORIES=[
     id:'seattle-rainier',title:'Mount Rainier from Seattle',
     subject:'Mount Rainier',location:'Seattle, Washington',
     note:'I love Seattle’s quiet beauty. Someday I hope to climb Rainier.',
-    photo:'./assets/life/seattle-rainier.jpg',coordinate:[-122.33,47.61],
+    photo:'./assets/life/seattle-rainier.jpg',screen:'./assets/life/seattle-rainier-screen.jpg',coordinate:[-122.33,47.61],
   },
   {
     id:'la-jolla',title:'La Jolla, San Diego',
@@ -32,7 +32,7 @@ export const LIFE_STORIES=[
   {
     id:'new-york-city',title:'New York City',
     note:'My second home. Whenever I think of New York, I can almost smell that cool, clean night air.',
-    photo:'./assets/life/new-york-city.jpg',coordinate:[-74.01,40.71],focus:[.59,.5],
+    photo:'./assets/life/new-york-city.jpg',screen:'./assets/life/new-york-city-screen.jpg',coordinate:[-74.01,40.71],focus:[.59,.5],
   },
 ];
 
